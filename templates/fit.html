@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fit.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Рекомендации по размеру</h1>
+
+    <!-- Кнопка фильтра слева и счетчик справа -->
+    <div class="filter-section">
+        <button class="filter-toggle-btn" id="filterToggle">
+            <span class="filter-icon"></span>
+        </button>
+
+        <div class="results-count" id="resultsCount">0 моделей</div>
+
+        <!-- Выпадающее окно с фильтрами -->
+        <div class="filter-dropdown" id="filterDropdown">
+            <div class="filter-group">
+                <label for="compatibilityFilter">Совместимость:</label>
+                <select id="compatibilityFilter" class="filter-select">
+                    <option value="all">Все</option>
+                    <option value="80">От 80%</option>
+                    <option value="60">От 60%</option>
+                    <option value="40">От 40%</option>
+                    <option value="20">От 20%</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="typeFilter">Тип обуви:</label>
+                <select id="typeFilter" class="filter-select">
+                    <option value="all">Все</option>
+                    <option value="sport">Спортивная</option>
+                    <option value="casual">Повседневная</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="sortFilter">Сортировка:</label>
+                <select id="sortFilter" class="filter-select">
+                    <option value="compatibility-desc">По совместимости (убыв.)</option>
+                    <option value="compatibility-asc">По совместимости (возр.)</option>
+                    <option value="name-asc">По названию (А-Я)</option>
+                    <option value="name-desc">По названию (Я-А)</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <button onclick="resetFilters()" class="btn-secondary">Сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="recommendations-container">
+        <div class="loading-container">
+            <div class="spinner" style="margin: 20px auto;"></div>
+            <p>Загрузка рекомендаций...</p>
+        </div>
+    </div>
+
+    <div class="show-more-container" id="showMoreContainer" style="display: none;">
+        <button id="showMoreBtn" class="btn btn-secondary">Показать еще</button>
+    </div>
+</div>
+
+<script src="/static/js/fit-handler.js"></script>
+<script>
+// Скрипт для обновления счетчика результатов
+function updateResultsCount(count) {
+    const resultsCount = document.getElementById('resultsCount');
+    if (resultsCount) {
+        const word = getNoun(count, 'модель', 'модели', 'моделей');
+        resultsCount.textContent = `${count} ${word}`;
+    }
+}
+
+// Склонение слов
+function getNoun(number, one, two, five) {
+    let n = Math.abs(number);
+    n %= 100;
+    if (n >= 5 && n <= 20) {
+        return five;
+    }
+    n %= 10;
+    if (n === 1) {
+        return one;
+    }
+    if (n >= 2 && n <= 4) {
+        return two;
+    }
+    return five;
+}
+
+// Пример использования (вызывать после загрузки данных)
+// updateResultsCount(12);
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/fit.js') }}"></script>
+{% endblock %}
